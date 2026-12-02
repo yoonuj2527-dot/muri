@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>나갱쓰 모터스</title>
+<meta name="description" content="싸게 사서, 고쳐서, 비싸게 판다! 중고차 딜러 게임">
+<meta property="og:title" content="나갱쓰 모터스">
+<meta property="og:description" content="싸게 사서, 고쳐서, 비싸게 판다! 중고차 딜러 게임">
+<meta name="theme-color" content="#eceae4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 동네 중고차 매장 — 시끌벅적, 흥정의 맛
+   IDEA: 삼각 깃발이 줄줄이 걸린 야외 중고차 매장, 노란 주차선, 앞유리 가격 스티커
+   PICTURE: 차종별로 직접 그린 옆모습 자동차(먼지·흠집·펑크·연기까지 상태가 보임)
+   COLOUR and TYPE: 콘크리트 회색 바닥 + 깃발 빨강/파랑/노랑, Black Han Sans 숫자 + Jua
+   LAYOUT: 깃발 HUD → 탭(경매장/내 차고/손님) → 카드 목록 → 하단 다음 날 버튼 */
+:root{color-scheme:light;--bg:#eceae4;--ink:#22252b;--mute:#6b6f78;--card:#fff;--red:#e63946;--blue:#1d6fd8;--yel:#ffcf33;--green:#24a95b;--line:#d9d5cb}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Jua,system-ui,sans-serif;word-break:keep-all}
+body{background-image:linear-gradient(90deg,transparent 46%,rgba(255,207,51,.55) 46%,rgba(255,207,51,.55) 48%,transparent 48%);background-size:220px 100%;background-attachment:fixed;min-height:100dvh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:14px}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+.flags{height:30px;background:repeating-conic-gradient(from 150deg at 50% 0,var(--red) 0 60deg,transparent 0 360deg) 0 0/36px 30px,repeating-conic-gradient(from 150deg at 50% 0,var(--blue) 0 60deg,transparent 0 360deg) 18px 0/36px 30px;position:relative;margin-top:env(safe-area-inset-top)}
+.flags::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#555}
+.hud{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:end;padding:8px 0 10px}
+.logo{font:400 26px/1 "Black Han Sans",sans-serif}
+.logo em{font-style:normal;color:var(--red)}
+.cash{font:400 24px/1 "Black Han Sans",sans-serif;text-align:right;white-space:nowrap}
+.meta{font-size:13px;color:var(--mute)}
+.meta.r{text-align:right}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#dcd8ce;padding:5px;border-radius:16px;position:sticky;top:0;z-index:3}
+.tab{background:transparent;min-height:44px;font-size:16px;position:relative}
+.tab.on{background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.tab i{position:absolute;top:4px;right:8px;background:var(--red);color:#fff;font-style:normal;font-size:12px;border-radius:99px;padding:0 6px;line-height:18px}
+.list{display:grid;gap:12px;margin-top:12px}
+.card{background:var(--card);border-radius:20px;padding:12px 14px 14px;box-shadow:0 3px 0 rgba(0,0,0,.08);position:relative}
+.top{display:flex;gap:10px;align-items:flex-start}
+.car{width:100%;max-width:300px;display:block;margin:0 auto}
+.nm{font:400 20px/1.15 "Black Han Sans",sans-serif}
+.sp{font-size:13px;color:var(--mute)}
+.tag{position:absolute;right:12px;top:12px;background:var(--yel);border-radius:8px;padding:4px 10px;font:400 18px "Black Han Sans",sans-serif;transform:rotate(3deg);box-shadow:0 2px 0 rgba(0,0,0,.15);white-space:nowrap}
+.stats{display:grid;gap:5px;margin:8px 0 10px}
+.st{display:grid;grid-template-columns:44px 1fr 74px;gap:8px;align-items:center;font-size:13px}
+.bar{height:10px;background:#eee;border-radius:99px;overflow:hidden}
+.bar b{display:block;height:100%;border-radius:99px}
+.st button{font-size:12px;min-height:30px;background:#eef3ff;color:var(--blue);padding:0 6px;white-space:nowrap}
+.st .ok{font-size:12px;color:var(--green);text-align:center}
+.st .q{font-size:12px;color:var(--mute);text-align:center}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.b{flex:1;min-height:46px;background:#f1efe9;font-size:15px;padding:0 10px}
+.b.pri{background:var(--blue);color:#fff;box-shadow:0 3px 0 #1450a0}
+.b.red{background:var(--red);color:#fff;box-shadow:0 3px 0 #a8222d}
+.b.grn{background:var(--green);color:#fff;box-shadow:0 3px 0 #17773f}
+.b:not(:disabled):active{transform:translateY(2px);box-shadow:none}
+.val{display:flex;justify-content:space-between;font-size:14px;margin:2px 0 8px;gap:8px;flex-wrap:wrap}
+.val b{font:400 17px "Black Han Sans",sans-serif;font-weight:400}
+.up{color:var(--green)}.dn{color:var(--red)}
+.empty{text-align:center;color:var(--mute);padding:30px 10px;background:rgba(255,255,255,.6);border-radius:20px}
+.cust{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center}
+.cust svg.face{width:56px;height:56px}
+.say{background:#f4f2ec;border-radius:14px;padding:8px 10px;font-size:14px;position:relative}
+.offer{font:400 22px "Black Han Sans",sans-serif;margin:8px 0}
+.sec{font:400 18px "Black Han Sans",sans-serif;margin:22px 0 4px}
+.upg{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.upg small{color:var(--mute);font-size:13px}
+.upg button{grid-row:1/3;grid-column:2;min-height:44px;padding:0 12px;background:var(--yel);font-size:14px;box-shadow:0 3px 0 #c99b00;white-space:nowrap}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:4}
+.foot .wrap{display:flex;gap:8px;padding:0}
+.next{flex:1;min-height:56px;background:var(--ink);color:#fff;font:400 20px "Black Han Sans",sans-serif;box-shadow:0 4px 0 #000}
+.home{min-height:56px;padding:0 14px;background:#fff;font-size:14px;display:flex;align-items:center;text-decoration:none;color:var(--ink);border-radius:14px}
+.toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);background:var(--ink);color:#fff;padding:12px 20px;border-radius:18px;font-size:17px;opacity:0;transition:.25s;pointer-events:none;z-index:9;text-align:center;max-width:86vw}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:fixed;inset:0;background:rgba(20,22,28,.5);display:grid;place-items:center;padding:16px;z-index:10}
+.ov[hidden]{display:none}
+.pop{background:#fff;border-radius:26px;padding:24px 18px 18px;width:min(380px,100%);text-align:center;animation:pp .3s cubic-bezier(.3,1.6,.5,1)}
+.pop h2{margin:0 0 4px;font:400 36px/1.05 "Black Han Sans",sans-serif}
+.pop p{color:var(--mute);margin:6px 0}
+.pop ol{text-align:left;background:#f4f2ec;border-radius:16px;padding:12px 12px 12px 30px;margin:12px 0}
+.pop li{margin:3px 0}
+@keyframes pp{from{transform:scale(.7);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="flags" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="hud">
+    <div class="logo">나갱쓰 <em>모터스</em></div><div class="cash" id="cash"></div>
+    <div class="meta" id="rank"></div><div class="meta r" id="day"></div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" data-t="market">경매장</button>
+    <button class="tab" data-t="garage">내 차고</button>
+    <button class="tab" data-t="cust">손님</button>
+  </nav>
+  <main id="main"></main>
+</div>
+<div class="foot"><div class="wrap"><a class="home" href="./">목록</a><button class="next" id="next">영업 마감 → 다음 날</button></div></div>
+<div class="toast" id="toast"></div>
+<div class="ov" id="ov"><div class="pop" id="pop"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const won=v=>{v=Math.round(v);const neg=v<0;v=Math.abs(v);const e=Math.floor(v/10000),m=v%10000;return(neg?'-':'')+(e?e+'억'+(m?' ':''):'')+(m||!e?m.toLocaleString('ko-KR')+'만':'')+'원'};
+
+/* ---------- 데이터 ---------- */
+const MODELS=[
+  {t:'mini',n:'뚜벅이 미니',b:900,tier:1},{t:'sedan',n:'씽씽 세단',b:1800,tier:1},{t:'truck',n:'통통 트럭',b:2200,tier:2},
+  {t:'suv',n:'든든 SUV',b:2800,tier:2},{t:'ev',n:'반짝 전기차',b:3800,tier:3},{t:'sports',n:'번쩍 스포츠',b:5200,tier:4}
+];
+const PARTS=[{k:'eng',n:'엔진',w:.35},{k:'tire',n:'타이어',w:.1},{k:'paint',n:'외관',w:.2},{k:'int',n:'실내',w:.15},{k:'clean',n:'청결',w:.1}];
+const COLORS=['#e63946','#1d6fd8','#f4f4f2','#2b2d33','#ffcf33','#2fae7b','#9aa3ae','#ff8c3a','#8b5cf6'];
+const NAMES=['김사장','박대리','이모님','최학생','정부장','윤선생','한씨','오박사','강언니','조형님','신혼부부','배달기사'];
+const SAY={hi:['출퇴근용으로 하나 찾고 있어요','이 차 상태 괜찮아 보이네요','현금으로 바로 드릴게요','와이프가 이 색 좋아해요','첫 차로 사려고요'],ok:['좋아요, 계약하죠!','콜! 키 주세요','오케이~ 이 가격이면 살게요'],no:['에이, 너무 비싸요','그 가격이면 다른 데 갈래요','음… 생각 좀 해볼게요']};
+
+/* ---------- 상태 ---------- */
+const S={money:1500,day:1,slots:2,mech:0,ad:0,diag:0,cars:[],market:[],cust:[],left:0,sold:0,profit:0,id:1,seen:false};
+try{const v=JSON.parse(localStorage.getItem('motors-v1')||'null');if(v)Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem('motors-v1',JSON.stringify(S))}catch(e){}};
+
+const model=c=>MODELS.find(m=>m.n===c.m);
+const dep=c=>Math.max(.25,1-(2026-c.y)*.055-c.km/420000);
+const value=(c,engOverride)=>{const m=model(c);let s=.1;for(const p of PARTS)s+=p.w*((p.k==='eng'&&engOverride!=null)?engOverride:c[p.k])/100;return Math.round(m.b*dep(c)*s)};
+const fixCost=(c,k)=>{const p=PARTS.find(x=>x.k===k),m=model(c);if(k==='clean')return 3;return Math.max(5,Math.ceil(m.b*dep(c)*p.w*(100-c[k])/100*.55*(1-.12*S.mech)))};
+const assets=()=>S.money+S.cars.reduce((a,c)=>a+value(c),0);
+const RANKS=[[0,'초보 딜러'],[3000,'동네 딜러'],[8000,'인기 딜러'],[20000,'큰손 딜러'],[50000,'중고차 재벌'],[100000,'중고차 왕']];
+const rank=()=>{const a=assets();let r=RANKS[0][1];for(const [v,n] of RANKS)if(a>=v)r=n;return r};
+
+function genCar(){
+  const maxTier=Math.min(4,1+Math.floor((S.day-1)/2)+(Math.random()<.25?1:0));
+  const m=pick(MODELS.filter(x=>x.tier<=maxTier));
+  const y=Math.round(rnd(2010,2025)),age=2026-y,km=Math.round(age*rnd(7000,18000)/100)*100;
+  const g=()=>Math.round(rnd(15,100));
+  const c={id:S.id++,m:m.n,y,km,col:pick(COLORS),eng:Math.round(Math.random()<.3?rnd(5,40):rnd(45,100)),tire:g(),paint:g(),int:g(),clean:Math.round(rnd(5,75)),known:false,cost:0};
+  c.ask=Math.round(value(c,70)*rnd(.7,.97)/10)*10;
+  if(S.diag)c.known=true;
+  return c;
+}
+function newDay(first){
+  S.market=Array.from({length:4+(S.ad>=2?1:0)},genCar);
+  S.cust=[];S.left=2+S.ad;
+}
+if(!S.market.length)newDay(true);
+
+/* ---------- 그림 ---------- */
+const BODY={
+  mini:'M30 62Q28 42 52 38L78 22Q100 14 126 22L152 38Q174 42 172 62Z',
+  sedan:'M12 62Q12 46 34 44L62 28Q74 22 110 22Q130 22 146 36L176 42Q190 46 190 62Z',
+  ev:'M12 62Q12 44 36 42L66 26Q86 18 116 20Q138 22 154 38L178 44Q190 48 190 62Z',
+  suv:'M14 64L14 40Q16 30 30 28L58 14L140 14Q152 14 160 28L178 34Q188 38 188 64Z',
+  sports:'M8 62Q10 52 30 48L72 34Q92 28 122 30L164 44Q192 46 192 62Z',
+  truck:'M12 64L12 28Q12 22 20 22L70 22L82 40L190 40L190 64Z'
+};
+const WIN={
+  mini:'M60 40L82 26Q100 20 120 26L140 40Z',sedan:'M66 42L80 30Q90 26 108 26Q124 26 136 40Z',ev:'M70 40L86 28Q100 23 116 24Q132 26 144 40Z',
+  suv:'M30 34L58 19L104 19L104 34ZM110 19L138 19Q146 19 152 34L110 34Z',sports:'M78 42L96 34Q110 32 124 34L146 44Z',truck:'M24 28L64 28L74 40L24 40Z'
+};
+const WH={mini:[54,148],sedan:[48,154],ev:[48,154],suv:[48,154],sports:[44,156],truck:[46,160]};
+function carSVG(c,known=true){
+  const t=model(c).t,[w1,w2]=WH[t],flat=c.tire<35,dirt=(100-c.clean)/100,light=c.col==='#f4f4f2'||c.col==='#ffcf33';
+  let s=`<svg class="car" viewBox="0 0 200 92" role="img" aria-label="${c.m}"><ellipse cx="100" cy="80" rx="92" ry="7" fill="rgba(0,0,0,.14)"/>`;
+  if(known&&c.eng<35)s+=`<g fill="#9aa0a8" opacity=".7"><circle cx="6" cy="50" r="7"/><circle cx="-2" cy="40" r="9"/><circle cx="8" cy="32" r="6"/></g>`;
+  s+=`<path d="${BODY[t]}" fill="${c.col}" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>`;
+  s+=`<path d="M20 56H182" stroke="rgba(${light?'0,0,0,.12':'255,255,255,.25'})" stroke-width="2"/>`;
+  s+=`<path d="${WIN[t]}" fill="#bfe3ff" stroke="rgba(0,0,0,.2)"/>`;
+  if(c.paint<60){s+=`<g stroke="rgba(${light?'80,80,80':'255,255,255'},.7)" stroke-width="1.3" stroke-linecap="round"><path d="M70 50l18-4M74 54l12-3"/>${c.paint<45?'<path d="M128 48l14 3M120 54l20 2"/>':''}</g>`}
+  if(c.paint<35)s+=`<g fill="#b5541d" opacity=".75"><circle cx="160" cy="56" r="4"/><circle cx="166" cy="52" r="2.5"/><circle cx="36" cy="58" r="3"/></g>`;
+  if(dirt>.25)s+=`<g fill="#7a5a36" opacity="${Math.min(.75,dirt*.85).toFixed(2)}"><ellipse cx="40" cy="58" rx="12" ry="5"/><ellipse cx="96" cy="58" rx="16" ry="4"/><ellipse cx="160" cy="58" rx="12" ry="5"/><circle cx="70" cy="46" r="3"/><circle cx="130" cy="44" r="3.5"/><circle cx="112" cy="52" r="2.5"/></g>`;
+  s+=`<rect x="${t==='truck'?182:180}" y="${t==='suv'?40:48}" width="8" height="5" rx="2" fill="#ffe9a3"/><rect x="10" y="${t==='suv'?42:50}" width="6" height="5" rx="2" fill="#ff6b6b"/>`;
+  for(const x of [w1,w2]){s+=flat?`<ellipse cx="${x}" cy="66" rx="15" ry="11" fill="#1f2126"/><ellipse cx="${x}" cy="66" rx="6" ry="4.5" fill="#9aa3ae"/>`:`<circle cx="${x}" cy="64" r="14" fill="#1f2126"/><circle cx="${x}" cy="64" r="6.5" fill="#c9cfd6"/><circle cx="${x}" cy="64" r="2.5" fill="#6b717a"/>`}
+  return s+'</svg>';
+}
+function faceSVG(seed){
+  const sk=['#ffd9bf','#f1c08f','#d99b6c','#ffe3cf'][seed%4],hr=['#2a1d16','#5a3a22','#1d1d22','#c98b3a','#7b7f88'][seed%5],sh=['#1d6fd8','#e63946','#24a95b','#ff8c3a','#8b5cf6'][seed%5];
+  return `<svg class="face" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#f4f2ec"/><ellipse cx="28" cy="58" rx="20" ry="14" fill="${sh}"/><circle cx="28" cy="26" r="13" fill="${sk}"/><path d="M15 24Q16 11 28 11Q40 11 41 24Q36 17 28 18Q20 17 15 24Z" fill="${hr}"/><circle cx="23" cy="27" r="1.6" fill="#22252b"/><circle cx="33" cy="27" r="1.6" fill="#22252b"/><path d="M24 32Q28 35 32 32" stroke="#22252b" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+}
+
+/* ---------- 화면 ---------- */
+let tab='market';
+let tT;function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),1500)}
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const barCol=v=>v>=70?'#24a95b':v>=40?'#ffb020':'#e63946';
+function stats(c,mode){
+  return '<div class="stats">'+PARTS.map(p=>{
+    const unk=p.k==='eng'&&!c.known,v=c[p.k];
+    let right='';
+    if(mode==='garage')right=v>=100?'<span class="ok">완벽</span>':`<button data-fix="${c.id}:${p.k}">${p.k==='clean'?'세차':'수리'} ${fixCost(c,p.k)}만</button>`;
+    else right=unk?'<span class="q">진단 필요</span>':`<span class="q">${v}%</span>`;
+    return `<div class="st"><span>${p.n}</span><span class="bar"><b style="width:${unk?0:v}%;background:${barCol(v)}"></b></span>${right}</div>`;
+  }).join('')+'</div>';
+}
+function renderMarket(){
+  if(!S.market.length)return '<div class="empty">오늘 나온 차는 다 팔렸어요.<br>내일 새 매물이 들어와요.</div>';
+  return S.market.map(c=>`<div class="card"><span class="tag">${won(c.ask)}</span><div class="nm">${esc(c.m)}</div><div class="sp">${c.y}년식 · ${c.km.toLocaleString('ko-KR')}km</div>${carSVG(c,c.known)}${stats(c,'market')}
+    <div class="btns">${c.known?'':`<button class="b" data-diag="${c.id}">엔진 진단 (5만)</button>`}<button class="b pri" data-buy="${c.id}" ${S.money<c.ask||S.cars.length>=S.slots?'disabled':''}>${S.cars.length>=S.slots?'차고 꽉 참':'구매하기'}</button></div></div>`).join('');
+}
+function renderGarage(){
+  let h=S.cars.length?S.cars.map(c=>{const v=value(c),pr=v-c.cost;return `<div class="card"><div class="nm">${esc(c.m)}</div><div class="sp">${c.y}년식 · ${c.km.toLocaleString('ko-KR')}km</div>${carSVG(c,true)}
+    <div class="val"><span>예상 시세 <b>${won(v)}</b></span><span>들인 돈 ${won(c.cost)} · <b class="${pr>=0?'up':'dn'}">${pr>=0?'+':''}${won(pr)}</b></span></div>${stats(c,'garage')}
+    <div class="btns"><button class="b" data-fixall="${c.id}">전부 수리 ${PARTS.reduce((a,p)=>a+(c[p.k]<100?fixCost(c,p.k):0),0)}만</button><button class="b red" data-dump="${c.id}">폐차장 판매 ${won(Math.round(v*.6))}</button></div></div>`}).join(''):'<div class="empty">차고가 비었어요.<br>경매장에서 차를 사 오세요!</div>';
+  h+=`<div class="sec">사장님 투자 · 차고 ${S.cars.length}/${S.slots}칸</div><div class="list">`;
+  const U=[
+    {k:'slots',n:'차고 확장',d:`차를 더 많이 보관 (지금 ${S.slots}칸)`,lv:S.slots-2,max:4,cost:400*(S.slots-1)},
+    {k:'mech',n:'정비 기술',d:`수리비 할인 (지금 -${S.mech*12}%)`,lv:S.mech,max:4,cost:350*(S.mech+1)},
+    {k:'ad',n:'광고 전단지',d:`하루 손님 수 (지금 ${2+S.ad}명)`,lv:S.ad,max:4,cost:300*(S.ad+1)},
+    {k:'diag',n:'엔진 진단기',d:'경매장 엔진 상태가 바로 보여요',lv:S.diag,max:1,cost:600}
+  ];
+  h+=U.map(u=>`<div class="card upg"><b>${u.n}${u.max>1?' Lv.'+u.lv:''}</b><small>${u.d}</small><button data-up="${u.k}" ${u.lv>=u.max||S.money<u.cost?'disabled':''}>${u.lv>=u.max?'최대':won(u.cost)}</button></div>`).join('')+'</div>';
+  return h;
+}
+function fillCust(){
+  for(const c of S.cars){if(S.left<=0)break;if(S.cust.some(x=>x.car===c.id))continue;
+    const seed=Math.floor(Math.random()*1000);S.cust.push({id:S.id++,car:c.id,r:rnd(.86,1.06),mood:rnd(.8,1.2),nm:pick(NAMES),seed,say:pick(SAY.hi),st:'new'});S.left--}
+}
+function renderCust(){
+  fillCust();
+  const list=S.cust.filter(x=>S.cars.some(c=>c.id===x.car));
+  if(!list.length)return `<div class="empty">${S.cars.length?'오늘 손님은 다 왔다 갔어요.<br>내일 또 와요!':'팔 차가 없어서 손님이 안 와요.<br>경매장에서 차를 사 오세요.'}</div>`;
+  return list.map(x=>{const c=S.cars.find(k=>k.id===x.car),o=Math.round(value(c)*x.r),pr=o-c.cost;
+    return `<div class="card"><div class="cust">${faceSVG(x.seed)}<div><b>${esc(x.nm)}</b><div class="say">“${esc(x.say)}”</div></div></div>
+      <div class="sp" style="margin-top:8px">${esc(c.m)} · 들인 돈 ${won(c.cost)}</div>
+      <div class="offer">제시가 ${won(o)} <span class="${pr>=0?'up':'dn'}" style="font-size:16px">(${pr>=0?'+':''}${won(pr)})</span></div>
+      <div class="btns"><button class="b grn" data-sell="${x.id}">수락</button>${x.st==='new'?`<button class="b pri" data-hag="${x.id}:5">+5%</button><button class="b pri" data-hag="${x.id}:10">+10%</button><button class="b pri" data-hag="${x.id}:20">+20%</button>`:'<button class="b" disabled>더는 안 깎아줘요</button>'}<button class="b" data-bye="${x.id}">거절</button></div></div>`}).join('');
+}
+function render(){
+  $('#cash').textContent=won(S.money);$('#rank').textContent=rank()+' · 총자산 '+won(assets());$('#day').textContent=S.day+'일차 · 판매 '+S.sold+'대';
+  fillCust();
+  const cc=S.cust.filter(x=>S.cars.some(c=>c.id===x.car)).length;
+  document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',b.dataset.t===tab);const n={market:S.market.length,garage:S.cars.length,cust:cc}[b.dataset.t];b.innerHTML=b.textContent.replace(/\d+$/,'').trim()+(n?`<i>${n}</i>`:'')});
+  $('#main').innerHTML='<div class="list">'+(tab==='market'?renderMarket():tab==='garage'?renderGarage():renderCust())+'</div>';
+  save();
+}
+
+/* ---------- 소리 ---------- */
+let ac=null;const aInit=()=>{if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}};
+function tone(f,d=.1,t='sine',v=.06,dl=0){if(!ac)return;try{const T=ac.currentTime+dl,o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.setValueAtTime(f,T);g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(g).connect(ac.destination);o.start(T);o.stop(T+d)}catch(e){}}
+const kaching=()=>{tone(1318,.08,'square',.04);tone(1760,.18,'square',.04,.08)};
+
+/* ---------- 행동 ---------- */
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.t;render();scrollTo(0,0)}));
+$('#main').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;aInit();const d=b.dataset;
+  if(d.diag){const c=S.market.find(x=>x.id==d.diag);if(S.money<5){toast('돈이 부족해요');return}S.money-=5;c.known=true;tone(600,.08);toast(c.eng<40?'엔진 상태가 나빠요! 조심하세요':'엔진 상태 '+c.eng+'%')}
+  if(d.buy){const c=S.market.find(x=>x.id==d.buy);if(S.money<c.ask||S.cars.length>=S.slots)return;S.money-=c.ask;c.cost=c.ask;S.market=S.market.filter(x=>x!==c);const wasKnown=c.known;c.known=true;S.cars.push(c);kaching();toast(`${esc(c.m)} 구매!${!wasKnown&&c.eng<40?'<br>앗, 엔진이 '+c.eng+'%였어요…':''}`)}
+  if(d.fix){const [id,k]=d.fix.split(':'),c=S.cars.find(x=>x.id==id),cost=fixCost(c,k);if(S.money<cost){toast('돈이 부족해요');return}S.money-=cost;c.cost+=cost;c[k]=100;tone(k==='clean'?900:300,.12,k==='clean'?'sine':'square',.04)}
+  if(d.fixall){const c=S.cars.find(x=>x.id==d.fixall);let n=0;for(const p of PARTS){if(c[p.k]>=100)continue;const cost=fixCost(c,p.k);if(S.money<cost)continue;S.money-=cost;c.cost+=cost;c[p.k]=100;n++}if(!n)toast('돈이 부족해요');else tone(400,.15,'square',.04)}
+  if(d.dump){const c=S.cars.find(x=>x.id==d.dump),v=Math.round(value(c)*.6);if(!b.dataset.ok){b.dataset.ok=1;b.textContent='정말 팔까요? 한 번 더';return}S.money+=v;S.cars=S.cars.filter(x=>x!==c);S.profit+=v-c.cost;toast('폐차장에 '+won(v)+'에 넘겼어요')}
+  if(d.up){const k=d.up,cost=k==='slots'?400*(S.slots-1):k==='mech'?350*(S.mech+1):k==='ad'?300*(S.ad+1):600;if(S.money<cost)return;S.money-=cost;S[k]++;if(k==='ad')S.left++;if(k==='diag')S.market.forEach(c=>c.known=true);kaching();toast('투자 완료!')}
+  if(d.sell||d.hag||d.bye){
+    const id=Number((d.sell||d.hag||d.bye).split(':')[0]),x=S.cust.find(q=>q.id===id),c=S.cars.find(k=>k.id===x.car);
+    const sell=price=>{price=Math.round(price);S.money+=price;S.sold++;S.profit+=price-c.cost;S.cars=S.cars.filter(k=>k!==c);S.cust=S.cust.filter(q=>q.car!==c.id);kaching();toast(`${esc(x.nm)}: “${pick(SAY.ok)}”<br><b>${won(price)}</b> 판매! (${price-c.cost>=0?'+':''}${won(price-c.cost)})`)};
+    if(d.sell)sell(value(c)*x.r);
+    if(d.bye){S.cust=S.cust.filter(q=>q!==x);toast(esc(x.nm)+' 손님이 돌아갔어요')}
+    if(d.hag){const pct=Number(d.hag.split(':')[1]),p={5:.75,10:.45,20:.16}[pct]*x.mood;
+      if(Math.random()<p)sell(value(c)*x.r*(1+pct/100));
+      else if(Math.random()<.5){S.cust=S.cust.filter(q=>q!==x);tone(200,.2,'sawtooth',.04);toast(`${esc(x.nm)}: “${pick(SAY.no)}”<br>손님이 가버렸어요`)}
+      else{x.st='stub';x.say=pick(SAY.no)+'. 원래 가격이면 살게요';tone(260,.15,'triangle',.04)}}
+  }
+  render();
+});
+$('#next').addEventListener('click',()=>{
+  aInit();const rent=20+S.slots*10;S.money-=rent;S.day++;newDay();
+  tone(523,.12);tone(659,.12,'sine',.06,.1);
+  toast(`${S.day}일차 시작!<br>차고 유지비 -${rent}만원 · 새 매물 ${S.market.length}대`);
+  if(S.money<0&&!S.cars.length&&S.money<300){S.money=Math.max(S.money,0)+500;toast('파산 직전! 은행에서 500만원을 빌려줬어요')}
+  tab='market';render();scrollTo(0,0);
+});
+function intro(){
+  $('#pop').innerHTML=`<h2>나갱쓰 모터스</h2><p>싸게 사서, 고쳐서, 비싸게 판다!</p><ol><li><b>경매장</b>에서 싼 차를 사요 (엔진은 진단해야 보여요)</li><li><b>내 차고</b>에서 수리·세차하면 시세가 올라요</li><li><b>손님</b>과 흥정해서 비싸게 팔아요</li><li>중고차 왕이 되어 보세요!</li></ol><button class="b pri" id="go" style="width:100%;min-height:54px;font-size:20px">${S.seen?'이어 하기':'가게 열기'}</button><p style="font-size:13px;margin-top:12px">made by 나갱쓰</p>`;
+  $('#ov').hidden=false;$('#go').addEventListener('click',()=>{aInit();S.seen=true;$('#ov').hidden=true;render()});
+}
+render();intro();
+}
+</script>
+</body>
+</html>

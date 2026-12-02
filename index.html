@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>나갱쓰 오락실</title>
-<meta name="description" content="나갱쓰가 만든 무료 미니게임 모음 — 러너, 캠프, 청소, 케이크 가게">
+<meta name="description" content="나갱쓰가 만든 무료 미니게임 모음 — 러너, 캠프, 청소, 케이크 가게, 중고차">
 <meta property="og:title" content="나갱쓰 오락실">
 <meta property="og:description" content="나갱쓰가 만든 무료 미니게임 모음! 골라서 바로 플레이하세요.">
 <meta name="theme-color" content="#ffd84a">
@@ -92,6 +92,17 @@ footer small{display:block;margin-top:4px;color:#6d5a10;font-size:13px}
       </svg></span>
       <span class="info"><b>달콤 케이크 가게</b><span>주문대로 굽고 꾸며서 파는 케이크 타이쿤</span><span class="row"><span class="badge" id="p-cake">처음</span><span class="play">하기</span></span></span>
     </a>
+    <a class="g" href="motors.html">
+      <span class="th" style="background:#eceae4"><svg viewBox="0 0 160 120" aria-hidden="true">
+        <rect width="160" height="120" fill="#eceae4"/><path d="M0 4H160" stroke="#555" stroke-width="1.5"/>
+        <g fill="#e63946"><path d="M0 4h14l-7 14z"/><path d="M28 4h14l-7 14z"/><path d="M56 4h14l-7 14z"/><path d="M84 4h14l-7 14z"/><path d="M112 4h14l-7 14z"/><path d="M140 4h14l-7 14z"/></g>
+        <g fill="#1d6fd8"><path d="M14 4h14l-7 14z"/><path d="M42 4h14l-7 14z"/><path d="M70 4h14l-7 14z"/><path d="M98 4h14l-7 14z"/><path d="M126 4h14l-7 14z"/></g>
+        <path d="M76 30V120" stroke="#ffcf33" stroke-width="4"/>
+        <g transform="translate(6 46) scale(.74)"><ellipse cx="100" cy="80" rx="92" ry="7" fill="rgba(0,0,0,.14)"/><path d="M12 62Q12 46 34 44L62 28Q74 22 110 22Q130 22 146 36L176 42Q190 46 190 62Z" fill="#e63946"/><path d="M66 42L80 30Q90 26 108 26Q124 26 136 40Z" fill="#bfe3ff"/><circle cx="48" cy="64" r="14" fill="#1f2126"/><circle cx="48" cy="64" r="6.5" fill="#c9cfd6"/><circle cx="154" cy="64" r="14" fill="#1f2126"/><circle cx="154" cy="64" r="6.5" fill="#c9cfd6"/></g>
+        <g transform="rotate(6 118 40)"><rect x="96" y="28" width="50" height="22" rx="4" fill="#ffcf33"/><text x="121" y="44" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="13" fill="#22252b">SALE</text></g>
+      </svg></span>
+      <span class="info"><b>나갱쓰 모터스</b><span>싸게 사서 고쳐서 흥정해서 비싸게 파는 중고차 딜러</span><span class="row"><span class="badge" id="p-motors">처음</span><span class="play">하기</span></span></span>
+    </a>
   </main>
   <footer>made by 나갱쓰<small>기록은 이 폰에 저장돼요</small></footer>
 </div>
@@ -102,6 +113,7 @@ footer small{display:block;margin-top:4px;color:#6d5a10;font-size:13px}
   const r=get('muri-v1');if(r&&r.lv>1)set('p-runner','레벨 '+r.lv);
   const c=get('camp-v1');if(c&&c.bought&&c.bought.length)set('p-camp',c.won?'구조 성공!':'해금 '+c.bought.length+'/11');
   const s=get('ssak-v1');if(s&&s.lv>1)set('p-clean','레벨 '+s.lv);
+  const mo=get('motors-v1');if(mo&&mo.day>1)set('p-motors',mo.day+'일차 · '+(mo.sold||0)+'대 판매');
   const k=get('cake-v1');if(k&&k.day>1)set('p-cake',k.day+'일차');
 }
 </script>
