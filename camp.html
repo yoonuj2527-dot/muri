@@ -384,7 +384,7 @@ function hud(){
   const ap=active(),n=S.bought.length;
   $('#goal').textContent=ap?`다음: ${ap.n} (${n}/${PADS.length})`:'구조 완료! 캠프를 계속 키워요';
 }
-function card(h){$('#card').innerHTML=h;$('#ov').hidden=false}
+function card(h){$('#card').innerHTML=h+'<a href="./" style="display:inline-block;margin-top:12px;color:#8a94a8;font-size:14px;text-decoration:none;padding:8px 12px">← 게임 목록으로</a>';$('#ov').hidden=false}
 function start(){aInit();G.started=true;$('#ov').hidden=true;if(!S.bought.length){$('#hint').style.opacity=1;setTimeout(()=>$('#hint').style.opacity=0,3500)}}
 function menu(){
   card(`<h1>나갱쓰의<br>캠프파이어</h1><p>${S.bought.length?'캠프로 돌아왔어요!':'눈 속에 고립됐어요. 캠프를 키워 구조 헬기를 불러요!'}</p><ol class="how"><li>드래그해서 움직여요</li><li>초록 화살표 칸에 서면 돈이 들어가 해금돼요</li><li>나무 옆에 서면 자동으로 베요</li><li>장작을 판매대에 팔고, 나온 돈을 주워요</li></ol><button class="go" id="go">${S.bought.length?'이어 하기':'시작하기'}</button>${S.bought.length?'<button class="sub" id="reset">처음부터 다시</button>':''}<p style="margin-top:10px;font-size:13px;color:#a0aec0">made by 나갱쓰</p>`);
