@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>나갱쓰 오락실</title>
-<meta name="description" content="나갱쓰가 만든 무료 미니게임 모음 — 러너, 캠프, 청소, 케이크 가게, 중고차, 물고기">
+<meta name="description" content="나갱쓰가 만든 무료 미니게임 모음 — 러너, 캠프, 청소, 케이크 가게, 중고차, 물고기, 붕어빵">
 <meta property="og:title" content="나갱쓰 오락실">
 <meta property="og:description" content="나갱쓰가 만든 무료 미니게임 모음! 골라서 바로 플레이하세요.">
 <meta name="theme-color" content="#ffd84a">
@@ -115,6 +115,19 @@ footer small{display:block;margin-top:4px;color:#6d5a10;font-size:13px}
       </svg></span>
       <span class="info"><b>나갱쓰의 냠냠 바다</b><span>작은 물고기를 먹고 점점 커져서 바다를 정복해요</span><span class="row"><span class="badge" id="p-fish">처음</span><span class="play">하기</span></span></span>
     </a>
+    <a class="g" href="bungeo.html">
+      <span class="th" style="background:#2a2346"><svg viewBox="0 0 160 120" aria-hidden="true">
+        <rect width="160" height="120" fill="#2f2650"/><circle cx="134" cy="22" r="10" fill="#fff3c4"/><circle cx="138" cy="19" r="10" fill="#2f2650"/>
+        <path d="M0 26H160V38H0Z" fill="#d93a2b"/><g fill="#fff3e0"><rect x="20" y="26" width="20" height="12"/><rect x="60" y="26" width="20" height="12"/><rect x="100" y="26" width="20" height="12"/><rect x="140" y="26" width="20" height="12"/></g>
+        <rect x="14" y="48" width="132" height="64" rx="10" fill="#26252a"/>
+        <g transform="translate(24 56) scale(.5)"><rect width="100" height="56" rx="10" fill="#3b3a40"/><path d="M8 28Q8 10 40 8Q70 6 82 24L96 12Q92 30 96 48L82 36Q70 54 40 52Q8 50 8 28Z" fill="#e2a03e"/></g>
+        <g transform="translate(84 56) scale(.5)"><rect width="100" height="56" rx="10" fill="#3b3a40" stroke="#7ef0c4" stroke-width="5"/><path d="M8 28Q8 10 40 8Q70 6 82 24L96 12Q92 30 96 48L82 36Q70 54 40 52Q8 50 8 28Z" fill="#c4762c"/></g>
+        <g transform="translate(24 86) scale(.5)"><rect width="100" height="40" rx="10" fill="#3b3a40"/><path d="M8 20Q8 6 40 5Q70 4 82 16L96 8Q92 20 96 34L82 26Q70 38 40 37Q8 36 8 20Z" fill="#f6e3b4"/></g>
+        <g transform="translate(84 86) scale(.5)"><rect width="100" height="40" rx="10" fill="#3b3a40"/><path d="M8 20Q8 6 40 5Q70 4 82 16L96 8Q92 20 96 34L82 26Q70 38 40 37Q8 36 8 20Z" fill="#2d1c16"/></g>
+        <g fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.5" stroke-linecap="round"><path d="M50 50q-5-6 0-12t0-10"/><path d="M110 50q-5-6 0-12t0-10"/></g>
+      </svg></span>
+      <span class="info"><b>나갱쓰네 붕어빵</b><span>노릇할 때 뒤집어서 손님 주문대로 파는 겨울 포장마차</span><span class="row"><span class="badge" id="p-bungeo">처음</span><span class="play">하기</span></span></span>
+    </a>
   </main>
   <footer>made by 나갱쓰<small>기록은 이 폰에 저장돼요</small></footer>
 </div>
@@ -127,6 +140,7 @@ footer small{display:block;margin-top:4px;color:#6d5a10;font-size:13px}
   const s=get('ssak-v1');if(s&&s.lv>1)set('p-clean','레벨 '+s.lv);
   const mo=get('motors-v1');if(mo&&mo.day>1)set('p-motors',mo.day+'일차 · '+(mo.sold||0)+'대 판매');
   const fi=get('fish-v1');if(fi&&fi.best)set('p-fish','최고 '+fi.best.toLocaleString('ko-KR')+'점');
+  const bu=get('bungeo-v1');if(bu&&bu.day>1)set('p-bungeo',bu.day+'일째');
   const k=get('cake-v1');if(k&&k.day>1)set('p-cake',k.day+'일차');
 }
 </script>
