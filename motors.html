@@ -28,7 +28,7 @@ button:disabled{opacity:.4;cursor:default}
 .flags::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#555}
 .hud{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:end;padding:8px 0 10px}
 .logo{font:400 26px/1 "Black Han Sans",sans-serif}
-.logo em{font-style:normal;color:var(--red)}
+.logo em{font-style:normal;color:var(--red)}.logo small{font:13px Jua,sans-serif;color:var(--mute);margin-left:4px}.pop input{width:100%;font:20px Jua,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:14px;margin:12px 0;text-align:center}.pop input:focus{outline:none;border-color:var(--blue)}
 .cash{font:400 24px/1 "Black Han Sans",sans-serif;text-align:right;white-space:nowrap}
 .meta{font-size:13px;color:var(--mute)}
 .meta.r{text-align:right}
@@ -89,7 +89,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="flags" aria-hidden="true"></div>
 <div class="wrap">
   <div class="hud">
-    <div class="logo">나갱쓰 <em>모터스</em></div><div class="cash" id="cash"></div>
+    <button class="logo" id="logo" aria-label="가게 이름 바꾸기" style="background:none;padding:0;text-align:left;border-radius:8px"></button><div class="cash" id="cash"></div>
     <div class="meta" id="rank"></div><div class="meta r" id="day"></div>
   </div>
   <nav class="tabs" role="tablist">
@@ -111,7 +111,9 @@ const won=v=>{v=Math.round(v);const neg=v<0;v=Math.abs(v);const e=Math.floor(v/1
 /* ---------- 데이터 ---------- */
 const MODELS=[
   {t:'mini',n:'뚜벅이 미니',b:900,tier:1},{t:'sedan',n:'씽씽 세단',b:1800,tier:1},{t:'truck',n:'통통 트럭',b:2200,tier:2},
-  {t:'suv',n:'든든 SUV',b:2800,tier:2},{t:'ev',n:'반짝 전기차',b:3800,tier:3},{t:'sports',n:'번쩍 스포츠',b:5200,tier:4}
+  {t:'suv',n:'든든 SUV',b:2800,tier:2},{t:'ev',n:'반짝 전기차',b:3800,tier:3},{t:'sports',n:'번쩍 스포츠',b:5200,tier:4},
+  {t:'camper',n:'여행 캠핑카',b:6500,tier:5},{t:'classic',n:'클래식 올드카',b:7500,tier:5},{t:'limo',n:'럭셔리 리무진',b:9500,tier:5},
+  {t:'super',n:'슈퍼카 번개',b:18000,tier:6},{t:'limo',n:'로열 VIP 리무진',b:26000,tier:6}
 ];
 const PARTS=[{k:'eng',n:'엔진',w:.35},{k:'tire',n:'타이어',w:.1},{k:'paint',n:'외관',w:.2},{k:'int',n:'실내',w:.15},{k:'clean',n:'청결',w:.1}];
 const COLORS=['#e63946','#1d6fd8','#f4f4f2','#2b2d33','#ffcf33','#2fae7b','#9aa3ae','#ff8c3a','#8b5cf6'];
@@ -119,22 +121,23 @@ const NAMES=['김사장','박대리','이모님','최학생','정부장','윤선
 const SAY={hi:['출퇴근용으로 하나 찾고 있어요','이 차 상태 괜찮아 보이네요','현금으로 바로 드릴게요','와이프가 이 색 좋아해요','첫 차로 사려고요'],ok:['좋아요, 계약하죠!','콜! 키 주세요','오케이~ 이 가격이면 살게요'],no:['에이, 너무 비싸요','그 가격이면 다른 데 갈래요','음… 생각 좀 해볼게요']};
 
 /* ---------- 상태 ---------- */
-const S={money:1500,day:1,slots:2,mech:0,ad:0,diag:0,cars:[],market:[],cust:[],left:0,sold:0,profit:0,id:1,seen:false};
+const S={shop:'나갱쓰 모터스',show:0,vip:0,wash:0,crew:0,branch:0,money:1500,day:1,slots:2,mech:0,ad:0,diag:0,cars:[],market:[],cust:[],left:0,sold:0,profit:0,id:1,seen:false};
 try{const v=JSON.parse(localStorage.getItem('motors-v1')||'null');if(v)Object.assign(S,v)}catch(e){}
 const save=()=>{try{localStorage.setItem('motors-v1',JSON.stringify(S))}catch(e){}};
 
 const model=c=>MODELS.find(m=>m.n===c.m);
-const dep=c=>Math.max(.25,1-(2026-c.y)*.055-c.km/420000);
+const dep=c=>c.m==='클래식 올드카'?Math.max(.5,1-c.km/600000):Math.max(.25,1-(2026-c.y)*.055-c.km/420000);
+const disc=()=>Math.min(.6,S.mech*.075);
 const value=(c,engOverride)=>{const m=model(c);let s=.1;for(const p of PARTS)s+=p.w*((p.k==='eng'&&engOverride!=null)?engOverride:c[p.k])/100;return Math.round(m.b*dep(c)*s)};
-const fixCost=(c,k)=>{const p=PARTS.find(x=>x.k===k),m=model(c);if(k==='clean')return 3;return Math.max(5,Math.ceil(m.b*dep(c)*p.w*(100-c[k])/100*.55*(1-.12*S.mech)))};
+const fixCost=(c,k)=>{const p=PARTS.find(x=>x.k===k),m=model(c);if(k==='clean')return 3;return Math.max(5,Math.ceil(m.b*dep(c)*p.w*(100-c[k])/100*.55*(1-disc())))};
 const assets=()=>S.money+S.cars.reduce((a,c)=>a+value(c),0);
-const RANKS=[[0,'초보 딜러'],[3000,'동네 딜러'],[8000,'인기 딜러'],[20000,'큰손 딜러'],[50000,'중고차 재벌'],[100000,'중고차 왕']];
+const RANKS=[[0,'초보 딜러'],[3000,'동네 딜러'],[8000,'인기 딜러'],[20000,'큰손 딜러'],[50000,'중고차 재벌'],[100000,'중고차 왕'],[300000,'자동차 재벌'],[1000000,'전설의 딜러'],[3000000,'자동차 제국 황제']];
 const rank=()=>{const a=assets();let r=RANKS[0][1];for(const [v,n] of RANKS)if(a>=v)r=n;return r};
 
 function genCar(){
-  const maxTier=Math.min(4,1+Math.floor((S.day-1)/2)+(Math.random()<.25?1:0));
+  const maxTier=Math.min(4+S.vip,1+Math.floor((S.day-1)/2)+(Math.random()<.25?1:0)+(S.vip&&Math.random()<.5?2:0));
   const m=pick(MODELS.filter(x=>x.tier<=maxTier));
-  const y=Math.round(rnd(2010,2025)),age=2026-y,km=Math.round(age*rnd(7000,18000)/100)*100;
+  const y=m.n==='클래식 올드카'?Math.round(rnd(1972,1994)):Math.round(rnd(2010,2025)),age=2026-y,km=Math.round(Math.min(age,14)*rnd(7000,18000)/100)*100;
   const g=()=>Math.round(rnd(15,100));
   const c={id:S.id++,m:m.n,y,km,col:pick(COLORS),eng:Math.round(Math.random()<.3?rnd(5,40):rnd(45,100)),tire:g(),paint:g(),int:g(),clean:Math.round(rnd(5,75)),known:false,cost:0};
   c.ask=Math.round(value(c,70)*rnd(.7,.97)/10)*10;
@@ -142,13 +145,17 @@ function genCar(){
   return c;
 }
 function newDay(first){
-  S.market=Array.from({length:4+(S.ad>=2?1:0)},genCar);
+  S.market=Array.from({length:4+(S.ad>=2?1:0)+S.vip*2},genCar);
   S.cust=[];S.left=2+S.ad;
 }
 if(!S.market.length)newDay(true);
 
 /* ---------- 그림 ---------- */
 const BODY={
+  camper:'M12 64L12 24Q12 14 24 14L150 14Q162 14 170 28L186 38Q190 42 190 64Z',
+  limo:'M4 62Q4 48 24 46L52 32Q62 26 142 26Q158 26 170 38L188 44Q196 48 196 62Z',
+  super:'M6 62Q8 54 26 50L80 36Q100 30 122 32L170 46Q194 48 194 62Z',
+  classic:'M24 62Q22 46 40 42Q52 26 80 24L122 24Q146 26 160 42Q180 46 178 62Z',
   mini:'M30 62Q28 42 52 38L78 22Q100 14 126 22L152 38Q174 42 172 62Z',
   sedan:'M12 62Q12 46 34 44L62 28Q74 22 110 22Q130 22 146 36L176 42Q190 46 190 62Z',
   ev:'M12 62Q12 44 36 42L66 26Q86 18 116 20Q138 22 154 38L178 44Q190 48 190 62Z',
@@ -157,10 +164,11 @@ const BODY={
   truck:'M12 64L12 28Q12 22 20 22L70 22L82 40L190 40L190 64Z'
 };
 const WIN={
+  camper:'M26 22H60V36H26ZM68 22H112V36H68ZM148 22L162 36L124 36L124 22Z',limo:'M58 44L72 32H104V44ZM110 32H146Q156 32 164 44H110Z',super:'M86 42L104 35Q116 33 128 35L150 44Z',classic:'M58 40Q66 28 84 28L104 28L104 40ZM110 28L120 28Q138 30 148 40L110 40Z',
   mini:'M60 40L82 26Q100 20 120 26L140 40Z',sedan:'M66 42L80 30Q90 26 108 26Q124 26 136 40Z',ev:'M70 40L86 28Q100 23 116 24Q132 26 144 40Z',
   suv:'M30 34L58 19L104 19L104 34ZM110 19L138 19Q146 19 152 34L110 34Z',sports:'M78 42L96 34Q110 32 124 34L146 44Z',truck:'M24 28L64 28L74 40L24 40Z'
 };
-const WH={mini:[54,148],sedan:[48,154],ev:[48,154],suv:[48,154],sports:[44,156],truck:[46,160]};
+const WH={camper:[50,160],limo:[34,168],super:[42,158],classic:[52,150],mini:[54,148],sedan:[48,154],ev:[48,154],suv:[48,154],sports:[44,156],truck:[46,160]};
 function carSVG(c,known=true){
   const t=model(c).t,[w1,w2]=WH[t],flat=c.tire<35,dirt=(100-c.clean)/100,light=c.col==='#f4f4f2'||c.col==='#ffcf33';
   let s=`<svg class="car" viewBox="0 0 200 92" role="img" aria-label="${c.m}"><ellipse cx="100" cy="80" rx="92" ry="7" fill="rgba(0,0,0,.14)"/>`;
@@ -204,15 +212,25 @@ function renderGarage(){
     <div class="val"><span>예상 시세 <b>${won(v)}</b></span><span>들인 돈 ${won(c.cost)} · <b class="${pr>=0?'up':'dn'}">${pr>=0?'+':''}${won(pr)}</b></span></div>${stats(c,'garage')}
     <div class="btns"><button class="b" data-fixall="${c.id}">전부 수리 ${PARTS.reduce((a,p)=>a+(c[p.k]<100?fixCost(c,p.k):0),0)}만</button><button class="b red" data-dump="${c.id}">폐차장 판매 ${won(Math.round(v*.6))}</button></div></div>`}).join(''):'<div class="empty">차고가 비었어요.<br>경매장에서 차를 사 오세요!</div>';
   h+=`<div class="sec">사장님 투자 · 차고 ${S.cars.length}/${S.slots}칸</div><div class="list">`;
-  const U=[
-    {k:'slots',n:'차고 확장',d:`차를 더 많이 보관 (지금 ${S.slots}칸)`,lv:S.slots-2,max:4,cost:400*(S.slots-1)},
-    {k:'mech',n:'정비 기술',d:`수리비 할인 (지금 -${S.mech*12}%)`,lv:S.mech,max:4,cost:350*(S.mech+1)},
-    {k:'ad',n:'광고 전단지',d:`하루 손님 수 (지금 ${2+S.ad}명)`,lv:S.ad,max:4,cost:300*(S.ad+1)},
-    {k:'diag',n:'엔진 진단기',d:'경매장 엔진 상태가 바로 보여요',lv:S.diag,max:1,cost:600}
-  ];
+  const U=UPG();
   h+=U.map(u=>`<div class="card upg"><b>${u.n}${u.max>1?' Lv.'+u.lv:''}</b><small>${u.d}</small><button data-up="${u.k}" ${u.lv>=u.max||S.money<u.cost?'disabled':''}>${u.lv>=u.max?'최대':won(u.cost)}</button></div>`).join('')+'</div>';
   return h;
 }
+function UPG(){
+  const p=(b,g,l)=>Math.round(b*Math.pow(g,l)/10)*10;
+  return [
+    {k:'slots',n:'차고 확장',d:`차를 더 많이 보관 (지금 ${S.slots}칸)`,lv:S.slots-2,max:10,cost:p(400,1.55,S.slots-2)},
+    {k:'mech',n:'정비 기술',d:`수리비 할인 (지금 -${Math.round(disc()*100)}%)`,lv:S.mech,max:8,cost:p(350,1.7,S.mech)},
+    {k:'ad',n:'광고',d:`하루 손님 수 (지금 ${2+S.ad}명)`,lv:S.ad,max:10,cost:p(300,1.6,S.ad)},
+    {k:'diag',n:'엔진 진단기',d:'경매장 엔진 상태가 바로 보여요',lv:S.diag,max:1,cost:600},
+    {k:'show',n:'쇼룸 인테리어',d:`손님 제시가 +${S.show*3}% → +${S.show*3+3}%`,lv:S.show,max:10,cost:p(1200,1.75,S.show)},
+    {k:'wash',n:'세차 직원',d:'매일 마감 때 모든 차를 무료 세차',lv:S.wash,max:1,cost:2500},
+    {k:'crew',n:'정비사 고용',d:`매일 마감 때 차 ${S.crew+1}대 자동 수리 (수리비는 냄)`,lv:S.crew,max:5,cost:p(3000,1.9,S.crew)},
+    {k:'vip',n:'VIP 경매 회원권',d:S.vip?'슈퍼카·VIP 리무진 매물 등장':'캠핑카·올드카·리무진 매물 등장',lv:S.vip,max:2,cost:S.vip?30000:6000},
+    {k:'branch',n:'지점 개설',d:`매일 지점 수익 +${won(branchInc(S.branch+1))} (지금 ${won(branchInc(S.branch))})`,lv:S.branch,max:20,cost:p(8000,1.65,S.branch)}
+  ];
+}
+const branchInc=n=>Math.round(n*400*(1+n*.25));
 function fillCust(){
   for(const c of S.cars){if(S.left<=0)break;if(S.cust.some(x=>x.car===c.id))continue;
     const seed=Math.floor(Math.random()*1000);S.cust.push({id:S.id++,car:c.id,r:rnd(.86,1.06),mood:rnd(.8,1.2),nm:pick(NAMES),seed,say:pick(SAY.hi),st:'new'});S.left--}
@@ -221,13 +239,20 @@ function renderCust(){
   fillCust();
   const list=S.cust.filter(x=>S.cars.some(c=>c.id===x.car));
   if(!list.length)return `<div class="empty">${S.cars.length?'오늘 손님은 다 왔다 갔어요.<br>내일 또 와요!':'팔 차가 없어서 손님이 안 와요.<br>경매장에서 차를 사 오세요.'}</div>`;
-  return list.map(x=>{const c=S.cars.find(k=>k.id===x.car),o=Math.round(value(c)*x.r),pr=o-c.cost;
+  return list.map(x=>{const c=S.cars.find(k=>k.id===x.car),o=Math.round(value(c)*x.r*(1+S.show*.03)),pr=o-c.cost;
     return `<div class="card"><div class="cust">${faceSVG(x.seed)}<div><b>${esc(x.nm)}</b><div class="say">“${esc(x.say)}”</div></div></div>
       <div class="sp" style="margin-top:8px">${esc(c.m)} · 들인 돈 ${won(c.cost)}</div>
       <div class="offer">제시가 ${won(o)} <span class="${pr>=0?'up':'dn'}" style="font-size:16px">(${pr>=0?'+':''}${won(pr)})</span></div>
       <div class="btns"><button class="b grn" data-sell="${x.id}">수락</button>${x.st==='new'?`<button class="b pri" data-hag="${x.id}:5">+5%</button><button class="b pri" data-hag="${x.id}:10">+10%</button><button class="b pri" data-hag="${x.id}:20">+20%</button>`:'<button class="b" disabled>더는 안 깎아줘요</button>'}<button class="b" data-bye="${x.id}">거절</button></div></div>`}).join('');
 }
-function render(){
+function logo(){const n=S.shop||'나갱쓰 모터스',i=n.lastIndexOf(' ');$('#logo').innerHTML=(i>0?esc(n.slice(0,i))+' <em>'+esc(n.slice(i+1))+'</em>':'<em>'+esc(n)+'</em>')+'<small>✎</small>';document.title=n}
+function rename(){
+  $('#pop').innerHTML=`<h2 style="font-size:28px">가게 이름 바꾸기</h2><p>내 중고차 매장 이름을 지어주세요</p><input id="nm" maxlength="14" value="${esc(S.shop||'나갱쓰 모터스')}" aria-label="가게 이름"><button class="b pri" id="ok" style="width:100%;min-height:52px;font-size:18px">이 이름으로 할래요</button><button class="b" id="cancel" style="width:100%;margin-top:8px">취소</button>`;
+  $('#ov').hidden=false;const inp=$('#nm');setTimeout(()=>{inp.focus();inp.select()},50);
+  const done=()=>{const v=inp.value.trim().slice(0,14);if(v){S.shop=v;save();logo();toast('이제부터 <b>'+esc(v)+'</b>!')}$('#ov').hidden=true};
+  $('#ok').addEventListener('click',done);inp.addEventListener('keydown',e=>{if(e.key==='Enter')done()});$('#cancel').addEventListener('click',()=>$('#ov').hidden=true);
+}
+function render(){logo();
   $('#cash').textContent=won(S.money);$('#rank').textContent=rank()+' · 총자산 '+won(assets());$('#day').textContent=S.day+'일차 · 판매 '+S.sold+'대';
   fillCust();
   const cc=S.cust.filter(x=>S.cars.some(c=>c.id===x.car)).length;
@@ -250,30 +275,35 @@ $('#main').addEventListener('click',e=>{
   if(d.fix){const [id,k]=d.fix.split(':'),c=S.cars.find(x=>x.id==id),cost=fixCost(c,k);if(S.money<cost){toast('돈이 부족해요');return}S.money-=cost;c.cost+=cost;c[k]=100;tone(k==='clean'?900:300,.12,k==='clean'?'sine':'square',.04)}
   if(d.fixall){const c=S.cars.find(x=>x.id==d.fixall);let n=0;for(const p of PARTS){if(c[p.k]>=100)continue;const cost=fixCost(c,p.k);if(S.money<cost)continue;S.money-=cost;c.cost+=cost;c[p.k]=100;n++}if(!n)toast('돈이 부족해요');else tone(400,.15,'square',.04)}
   if(d.dump){const c=S.cars.find(x=>x.id==d.dump),v=Math.round(value(c)*.6);if(!b.dataset.ok){b.dataset.ok=1;b.textContent='정말 팔까요? 한 번 더';return}S.money+=v;S.cars=S.cars.filter(x=>x!==c);S.profit+=v-c.cost;toast('폐차장에 '+won(v)+'에 넘겼어요')}
-  if(d.up){const k=d.up,cost=k==='slots'?400*(S.slots-1):k==='mech'?350*(S.mech+1):k==='ad'?300*(S.ad+1):600;if(S.money<cost)return;S.money-=cost;S[k]++;if(k==='ad')S.left++;if(k==='diag')S.market.forEach(c=>c.known=true);kaching();toast('투자 완료!')}
+  if(d.up){const k=d.up,u=UPG().find(q=>q.k===k),cost=u.cost;if(S.money<cost||u.lv>=u.max)return;S.money-=cost;S[k]++;if(k==='ad')S.left++;if(k==='diag')S.market.forEach(c=>c.known=true);kaching();toast('투자 완료!')}
   if(d.sell||d.hag||d.bye){
     const id=Number((d.sell||d.hag||d.bye).split(':')[0]),x=S.cust.find(q=>q.id===id),c=S.cars.find(k=>k.id===x.car);
     const sell=price=>{price=Math.round(price);S.money+=price;S.sold++;S.profit+=price-c.cost;S.cars=S.cars.filter(k=>k!==c);S.cust=S.cust.filter(q=>q.car!==c.id);kaching();toast(`${esc(x.nm)}: “${pick(SAY.ok)}”<br><b>${won(price)}</b> 판매! (${price-c.cost>=0?'+':''}${won(price-c.cost)})`)};
-    if(d.sell)sell(value(c)*x.r);
+    if(d.sell)sell(value(c)*x.r*(1+S.show*.03));
     if(d.bye){S.cust=S.cust.filter(q=>q!==x);toast(esc(x.nm)+' 손님이 돌아갔어요')}
     if(d.hag){const pct=Number(d.hag.split(':')[1]),p={5:.75,10:.45,20:.16}[pct]*x.mood;
-      if(Math.random()<p)sell(value(c)*x.r*(1+pct/100));
+      if(Math.random()<p)sell(value(c)*x.r*(1+S.show*.03)*(1+pct/100));
       else if(Math.random()<.5){S.cust=S.cust.filter(q=>q!==x);tone(200,.2,'sawtooth',.04);toast(`${esc(x.nm)}: “${pick(SAY.no)}”<br>손님이 가버렸어요`)}
       else{x.st='stub';x.say=pick(SAY.no)+'. 원래 가격이면 살게요';tone(260,.15,'triangle',.04)}}
   }
   render();
 });
 $('#next').addEventListener('click',()=>{
-  aInit();const rent=20+S.slots*10;S.money-=rent;S.day++;newDay();
+  aInit();const rent=20+S.slots*10;S.money-=rent;let extra='';
+  if(S.branch){const bi=branchInc(S.branch);S.money+=bi;extra+=`<br>지점 수익 +${won(bi)}`}
+  if(S.wash)S.cars.forEach(c=>c.clean=100);
+  if(S.crew){let n=0;for(const c of [...S.cars].sort((a,b)=>value(b)-value(a))){if(n>=S.crew)break;let did=false;for(const p of PARTS){if(c[p.k]>=100)continue;const cost=fixCost(c,p.k);if(S.money<cost)continue;S.money-=cost;c.cost+=cost;c[p.k]=100;did=true}if(did)n++}if(n)extra+=`<br>정비사가 ${n}대 수리했어요`}
+  S.day++;newDay();
   tone(523,.12);tone(659,.12,'sine',.06,.1);
-  toast(`${S.day}일차 시작!<br>차고 유지비 -${rent}만원 · 새 매물 ${S.market.length}대`);
+  toast(`${S.day}일차 시작!<br>차고 유지비 -${rent}만원 · 새 매물 ${S.market.length}대${extra}`);
   if(S.money<0&&!S.cars.length&&S.money<300){S.money=Math.max(S.money,0)+500;toast('파산 직전! 은행에서 500만원을 빌려줬어요')}
   tab='market';render();scrollTo(0,0);
 });
 function intro(){
-  $('#pop').innerHTML=`<h2>나갱쓰 모터스</h2><p>싸게 사서, 고쳐서, 비싸게 판다!</p><ol><li><b>경매장</b>에서 싼 차를 사요 (엔진은 진단해야 보여요)</li><li><b>내 차고</b>에서 수리·세차하면 시세가 올라요</li><li><b>손님</b>과 흥정해서 비싸게 팔아요</li><li>중고차 왕이 되어 보세요!</li></ol><button class="b pri" id="go" style="width:100%;min-height:54px;font-size:20px">${S.seen?'이어 하기':'가게 열기'}</button><p style="font-size:13px;margin-top:12px">made by 나갱쓰</p>`;
+  $('#pop').innerHTML=`<h2>${esc(S.shop||'나갱쓰 모터스')}</h2><p>싸게 사서, 고쳐서, 비싸게 판다!</p><ol><li><b>경매장</b>에서 싼 차를 사요 (엔진은 진단해야 보여요)</li><li><b>내 차고</b>에서 수리·세차하면 시세가 올라요</li><li><b>손님</b>과 흥정해서 비싸게 팔아요</li><li>중고차 왕, 그다음은 자동차 제국 황제!</li></ol><p style="font-size:13px">왼쪽 위 가게 이름을 누르면 이름을 바꿀 수 있어요</p><button class="b pri" id="go" style="width:100%;min-height:54px;font-size:20px">${S.seen?'이어 하기':'가게 열기'}</button><p style="font-size:13px;margin-top:12px">made by 나갱쓰</p>`;
   $('#ov').hidden=false;$('#go').addEventListener('click',()=>{aInit();S.seen=true;$('#ov').hidden=true;render()});
 }
+$('#logo').addEventListener('click',rename);
 render();intro();
 }
 </script>

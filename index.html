@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>나갱쓰 오락실</title>
-<meta name="description" content="나갱쓰가 만든 무료 미니게임 모음 — 러너, 캠프, 청소, 케이크 가게, 중고차">
+<meta name="description" content="나갱쓰가 만든 무료 미니게임 모음 — 러너, 캠프, 청소, 케이크 가게, 중고차, 물고기">
 <meta property="og:title" content="나갱쓰 오락실">
 <meta property="og:description" content="나갱쓰가 만든 무료 미니게임 모음! 골라서 바로 플레이하세요.">
 <meta name="theme-color" content="#ffd84a">
@@ -103,6 +103,18 @@ footer small{display:block;margin-top:4px;color:#6d5a10;font-size:13px}
       </svg></span>
       <span class="info"><b>나갱쓰 모터스</b><span>싸게 사서 고쳐서 흥정해서 비싸게 파는 중고차 딜러</span><span class="row"><span class="badge" id="p-motors">처음</span><span class="play">하기</span></span></span>
     </a>
+    <a class="g" href="fish.html">
+      <span class="th" style="background:#1679c9"><svg viewBox="0 0 160 120" aria-hidden="true">
+        <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb4f0"/><stop offset="1" stop-color="#0c4f8f"/></linearGradient></defs>
+        <rect width="160" height="120" fill="url(#sea)"/><path d="M0 108Q40 102 80 108T160 106V120H0Z" fill="#f3d68a"/>
+        <path d="M18 108Q14 96 20 86M140 108Q146 94 140 82" stroke="#2fb68a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M30 108Q34 98 30 90" stroke="#ff6f91" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <g transform="translate(112 38) scale(-1 1)"><path d="M-12 0L-28-14Q-22 0-28 14Z" fill="#c22d24"/><ellipse rx="22" ry="16" fill="#ff5a4f"/><circle cx="11" cy="-4" r="5" fill="#fff"/><circle cx="12" cy="-4" r="2.6" fill="#0c2a44"/><path d="M5-11L15-8" stroke="#0c2a44" stroke-width="2"/></g>
+        <g transform="translate(60 72)"><path d="M-10 0L-24-11Q-19 0-24 11Z" fill="#ff6f91"/><ellipse rx="17" ry="12" fill="#ff9fbd"/><circle cx="8" cy="-3" r="4" fill="#fff"/><circle cx="9" cy="-3" r="2" fill="#0c2a44"/><path d="M17 0L11-5L11 5Z" fill="#6b1d2e"/></g>
+        <g transform="translate(90 76)"><path d="M-4 0L-10-5Q-8 0-10 5Z" fill="#f5a623"/><ellipse rx="7" ry="5" fill="#ffd23f"/><circle cx="3" cy="-1" r="1.6" fill="#0c2a44"/></g>
+        <g fill="rgba(255,255,255,.6)"><circle cx="76" cy="58" r="2.5"/><circle cx="82" cy="50" r="1.8"/><circle cx="40" cy="30" r="2"/></g>
+      </svg></span>
+      <span class="info"><b>나갱쓰의 냠냠 바다</b><span>작은 물고기를 먹고 점점 커져서 바다를 정복해요</span><span class="row"><span class="badge" id="p-fish">처음</span><span class="play">하기</span></span></span>
+    </a>
   </main>
   <footer>made by 나갱쓰<small>기록은 이 폰에 저장돼요</small></footer>
 </div>
@@ -114,6 +126,7 @@ footer small{display:block;margin-top:4px;color:#6d5a10;font-size:13px}
   const c=get('camp-v1');if(c&&c.bought&&c.bought.length)set('p-camp',c.won?'구조 성공!':'해금 '+c.bought.length+'/11');
   const s=get('ssak-v1');if(s&&s.lv>1)set('p-clean','레벨 '+s.lv);
   const mo=get('motors-v1');if(mo&&mo.day>1)set('p-motors',mo.day+'일차 · '+(mo.sold||0)+'대 판매');
+  const fi=get('fish-v1');if(fi&&fi.best)set('p-fish','최고 '+fi.best.toLocaleString('ko-KR')+'점');
   const k=get('cake-v1');if(k&&k.day>1)set('p-cake',k.day+'일차');
 }
 </script>
